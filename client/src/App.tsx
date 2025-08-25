@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 import HomePage from "@/pages/home-page";
 import AuthPage from "@/pages/auth-page";
 import AdminPage from "@/pages/admin-page";
@@ -28,6 +29,10 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <Router />
+          <WhatsAppFloat 
+            phoneNumber="5521234567890" 
+            message="¡Hola! Me interesa conocer más sobre sus productos deportivos."
+          />
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>
