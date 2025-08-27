@@ -24,7 +24,7 @@ export default function Footer() {
           <div>
             <div className="flex items-center space-x-2 mb-4">
               <i className="fas fa-running text-brand-orange text-2xl"></i>
-              <span className="text-white font-bold text-xl">SportZone</span>
+              <span className="text-white font-bold text-xl">VAGO SPORTS</span>
             </div>
             <p className="text-gray-300 mb-4">
               Tu tienda deportiva de confianza con los mejores productos para atletas de todos los niveles.

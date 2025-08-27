@@ -1,0 +1,711 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportZone - Tienda Deportiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-orange': '#FF6B35',
+                        'brand-orange-light': '#FF8C42',
+                        'brand-black': '#1A1A1A',
+                        'brand-gray': '#2D2D2D'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="font-inter bg-gray-50">
+    <!-- @COMPONENT: Header [navigation, cart, admin toggle] -->
+    <header class="bg-brand-black shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-running text-brand-orange text-2xl"></i>
+                    <span class="text-white font-bold text-xl">SportZone</span>
+                </div>
+                
+                <!-- Navigation -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#inicio" class="text-white hover:text-brand-orange transition-colors">Inicio</a>
+                    <a href="#productos" class="text-white hover:text-brand-orange transition-colors">Productos</a>
+                    <a href="#contacto" class="text-white hover:text-brand-orange transition-colors">Contacto</a>
+                </nav>
+
+                <!-- Right Actions -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center text-white text-sm">
+                        <i class="fas fa-eye mr-1"></i>
+                        <span data-bind="visitCounter">1,247</span> visitas
+                    </div>
+                    <button id="adminToggle" class="bg-brand-orange text-white px-3 py-1 rounded text-sm hover:bg-brand-orange-light transition-colors">
+                        Admin
+                    </button>
+                    <button class="text-white md:hidden">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: AdminPanel [product management, image upload, analytics] -->
+    <div id="adminPanel" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50">
+        <div class="bg-white w-full md:w-4/5 lg:w-3/4 xl:w-2/3 h-full md:h-5/6 mx-auto mt-0 md:mt-8 overflow-y-auto">
+            <div class="bg-brand-black text-white p-4 flex justify-between items-center">
+                <h2 class="text-xl font-bold">Panel de Administración</h2>
+                <button id="closeAdmin" class="text-white hover:text-brand-orange">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Stats Cards -->
+                    <div class="bg-brand-orange text-white p-4 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-90">Productos</p>
+                                <p class="text-2xl font-bold" data-bind="totalProducts">42</p>
+                            </div>
+                            <i class="fas fa-box-open text-3xl opacity-70"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-700 text-white p-4 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-90">Visitas Hoy</p>
+                                <p class="text-2xl font-bold" data-bind="todayVisits">89</p>
+                            </div>
+                            <i class="fas fa-eye text-3xl opacity-70"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-600 text-white p-4 rounded-lg">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-90">Emails</p>
+                                <p class="text-2xl font-bold" data-bind="emailCount">15</p>
+                            </div>
+                            <i class="fas fa-envelope text-3xl opacity-70"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex space-x-8">
+                        <button class="admin-tab active py-2 px-1 border-b-2 border-brand-orange text-brand-orange font-medium" data-tab="products">
+                            Productos
+                        </button>
+                        <button class="admin-tab py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="gallery">
+                            Galería
+                        </button>
+                        <button class="admin-tab py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700" data-tab="emails">
+                            Emails
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Products Tab -->
+                <div id="productsTab" class="admin-content">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold">Gestión de Productos</h3>
+                        <button class="bg-brand-orange text-white px-4 py-2 rounded-lg hover:bg-brand-orange-light transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Nuevo Producto
+                        </button>
+                    </div>
+                    
+                    <div class="bg-white border rounded-lg overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Producto</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoría</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Precio</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" data-mock="true">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <img class="h-10 w-10 rounded object-cover" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100" alt="Producto">
+                                            <span class="ml-3 font-medium">Nike Air Max 270</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Tenis</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">$149.99</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button class="text-brand-orange hover:text-brand-orange-light mr-3">Editar</button>
+                                        <button class="text-red-600 hover:text-red-900">Eliminar</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Gallery Tab -->
+                <div id="galleryTab" class="admin-content hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold">Gestión de Galería</h3>
+                        <div class="space-x-2">
+                            <input type="file" id="imageUpload" accept="image/*" multiple class="hidden" data-implementation="FileUpload component with progress tracking">
+                            <button onclick="document.getElementById('imageUpload').click()" class="bg-brand-orange text-white px-4 py-2 rounded-lg hover:bg-brand-orange-light transition-colors">
+                                <i class="fas fa-upload mr-2"></i>Subir Imágenes
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- @FUNCTIONALITY: Image upload with drag-and-drop, progress tracking, and thumbnail generation -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center mb-6 hover:border-brand-orange transition-colors">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-500">Arrastra y suelta imágenes aquí o haz clic para seleccionar</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" data-mock="true">
+                        <!-- Modern running shoes in action shot -->
+                        <div class="relative group">
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=300" alt="Tenis deportivos" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all rounded-lg flex items-center justify-center">
+                                <button class="text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Athletic wear collection displayed on mannequin -->
+                        <div class="relative group">
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=300" alt="Ropa deportiva" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all rounded-lg flex items-center justify-center">
+                                <button class="text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Sports caps and hats display -->
+                        <div class="relative group">
+                            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=300" alt="Gorras deportivas" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all rounded-lg flex items-center justify-center">
+                                <button class="text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Sports bags and backpacks collection -->
+                        <div class="relative group">
+                            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=300" alt="Bolsas deportivas" class="w-full h-24 object-cover rounded-lg">
+                            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all rounded-lg flex items-center justify-center">
+                                <button class="text-white opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emails Tab -->
+                <div id="emailsTab" class="admin-content hidden">
+                    <h3 class="text-xl font-semibold mb-6">Emails Recibidos</h3>
+                    <div class="bg-white border rounded-lg overflow-hidden">
+                        <div class="divide-y divide-gray-200" data-mock="true">
+                            <div class="p-4 hover:bg-gray-50">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="font-medium text-gray-900">Carlos Rodríguez</p>
+                                        <p class="text-sm text-gray-600">carlos@email.com</p>
+                                        <p class="text-sm text-gray-500 mt-1">¿Tienen disponibilidad en talla 42 para los Nike Air Max?</p>
+                                    </div>
+                                    <span class="text-xs text-gray-400">Hace 2 horas</span>
+                                </div>
+                            </div>
+                            <div class="p-4 hover:bg-gray-50">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <p class="font-medium text-gray-900">María González</p>
+                                        <p class="text-sm text-gray-600">maria.g@email.com</p>
+                                        <p class="text-sm text-gray-500 mt-1">Me interesa la nueva colección de ropa deportiva para mujer.</p>
+                                    </div>
+                                    <span class="text-xs text-gray-400">Ayer</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: AdminPanel -->
+
+    <!-- Public Store Content -->
+    <div id="publicStore">
+        <!-- @COMPONENT: HeroSection [featured products, brand message] -->
+        <section id="inicio" class="relative h-96 md:h-screen">
+            <!-- Sports store interior with modern lighting and product displays -->
+            <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&h=1080');"></div>
+            <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+            
+            <div class="relative container mx-auto px-4 h-full flex items-center">
+                <div class="text-white max-w-2xl">
+                    <h1 class="text-4xl md:text-6xl font-bold mb-4">
+                        Viste tu
+                        <span class="text-brand-orange">Pasión</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl mb-8 text-gray-200">
+                        Los mejores productos deportivos para atletas de élite
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <button class="bg-brand-orange text-white px-8 py-3 rounded-lg font-semibold hover:bg-brand-orange-light transition-colors">
+                            Ver Productos
+                        </button>
+                        <button class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-brand-black transition-colors">
+                            Conoce Más
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: HeroSection -->
+
+        <!-- @COMPONENT: CategoriesSection [product categories, quick navigation] -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-brand-black mb-4">Nuestras Categorías</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">Encuentra exactamente lo que necesitas para tu deporte favorito</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Tenis Category -->
+                    <div class="group cursor-pointer">
+                        <div class="relative overflow-hidden rounded-xl mb-4">
+                            <!-- High-performance running shoes with modern design -->
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Tenis deportivos" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
+                            <div class="absolute bottom-4 left-4">
+                                <h3 class="text-white font-bold text-xl">Tenis</h3>
+                                <p class="text-gray-200 text-sm">Running, Basketball, Casual</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ropa Category -->
+                    <div class="group cursor-pointer">
+                        <div class="relative overflow-hidden rounded-xl mb-4">
+                            <!-- Athletic wear collection with modern cuts and colors -->
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Ropa deportiva" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
+                            <div class="absolute bottom-4 left-4">
+                                <h3 class="text-white font-bold text-xl">Ropa</h3>
+                                <p class="text-gray-200 text-sm">Outfits, Camisetas, Shorts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accesorios Category -->
+                    <div class="group cursor-pointer">
+                        <div class="relative overflow-hidden rounded-xl mb-4">
+                            <!-- Sports caps and accessories arranged stylishly -->
+                            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Gorras y accesorios" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
+                            <div class="absolute bottom-4 left-4">
+                                <h3 class="text-white font-bold text-xl">Accesorios</h3>
+                                <p class="text-gray-200 text-sm">Gorras, Cinturones, Guantes</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bolsas Category -->
+                    <div class="group cursor-pointer">
+                        <div class="relative overflow-hidden rounded-xl mb-4">
+                            <!-- Premium sports bags and backpacks display -->
+                            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Bolsas deportivas" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-60"></div>
+                            <div class="absolute bottom-4 left-4">
+                                <h3 class="text-white font-bold text-xl">Bolsas</h3>
+                                <p class="text-gray-200 text-sm">Mochilas, Duffel, Gym</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: CategoriesSection -->
+
+        <!-- @COMPONENT: FeaturedProducts [trending items, special offers] -->
+        <section id="productos" class="py-16 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-brand-black mb-4">Productos Destacados</h2>
+                    <p class="text-gray-600">Los más vendidos y nuevos lanzamientos</p>
+                </div>
+
+                <!-- @MAP: products.map(product => ( -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" data-mock="true">
+                    <!-- Product 1 -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden group hover:shadow-xl transition-shadow duration-300">
+                        <div class="relative">
+                            <!-- Premium white athletic sneakers with orange accents -->
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Nike Air Max 270" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-brand-orange text-white px-2 py-1 rounded-full text-xs font-semibold">NUEVO</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-bold text-lg text-brand-black mb-2" data-bind="product.name">Nike Air Max 270</h3>
+                            <p class="text-gray-600 text-sm mb-3" data-bind="product.description">Comodidad y estilo para el día a día</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold text-brand-orange" data-bind="product.price">$149.99</span>
+                                <button class="bg-brand-black text-white px-4 py-2 rounded-lg hover:bg-brand-gray transition-colors text-sm font-semibold">
+                                    Comprar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product 2 -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden group hover:shadow-xl transition-shadow duration-300">
+                        <div class="relative">
+                            <!-- Professional athletic wear set in black and orange -->
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Conjunto deportivo" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-semibold">OFERTA</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-bold text-lg text-brand-black mb-2">Conjunto Deportivo Pro</h3>
+                            <p class="text-gray-600 text-sm mb-3">Set completo para entrenamientos intensos</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-2xl font-bold text-brand-orange">$89.99</span>
+                                    <span class="text-gray-400 line-through text-sm">$119.99</span>
+                                </div>
+                                <button class="bg-brand-black text-white px-4 py-2 rounded-lg hover:bg-brand-gray transition-colors text-sm font-semibold">
+                                    Comprar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product 3 -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden group hover:shadow-xl transition-shadow duration-300">
+                        <div class="relative">
+                            <!-- Stylish sports cap with modern design -->
+                            <img src="https://images.unsplash.com/photo-1588850561407-ed78c282e89b?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Gorra deportiva" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-bold text-lg text-brand-black mb-2">Gorra Athletic Pro</h3>
+                            <p class="text-gray-600 text-sm mb-3">Protección solar con estilo deportivo</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold text-brand-orange">$29.99</span>
+                                <button class="bg-brand-black text-white px-4 py-2 rounded-lg hover:bg-brand-gray transition-colors text-sm font-semibold">
+                                    Comprar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product 4 -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden group hover:shadow-xl transition-shadow duration-300">
+                        <div class="relative">
+                            <!-- High-quality sports backpack with multiple compartments -->
+                            <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=300" alt="Mochila deportiva" class="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-300">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="font-bold text-lg text-brand-black mb-2">Mochila SportMax</h3>
+                            <p class="text-gray-600 text-sm mb-3">Capacidad de 35L para todos tus equipos</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-2xl font-bold text-brand-orange">$79.99</span>
+                                <button class="bg-brand-black text-white px-4 py-2 rounded-lg hover:bg-brand-gray transition-colors text-sm font-semibold">
+                                    Comprar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+
+                <div class="text-center mt-12">
+                    <button class="bg-brand-orange text-white px-8 py-3 rounded-lg font-semibold hover:bg-brand-orange-light transition-colors">
+                        Ver Todos los Productos
+                    </button>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: FeaturedProducts -->
+
+        <!-- @COMPONENT: ContactSection [email form, store information] -->
+        <section id="contacto" class="py-16 bg-brand-black text-white">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4">Mantente en <span class="text-brand-orange">Contacto</span></h2>
+                        <p class="text-gray-300">Suscríbete a nuestro newsletter para ofertas exclusivas y nuevos productos</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        <!-- Contact Form -->
+                        <div>
+                            <h3 class="text-xl font-bold mb-6">Envíanos un Mensaje</h3>
+                            <form class="space-y-6" data-event="submit:handleContactForm" data-implementation="Should validate form and send email">
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Nombre</label>
+                                    <input type="text" name="name" required class="w-full px-4 py-3 bg-brand-gray border border-gray-600 rounded-lg focus:border-brand-orange focus:ring-1 focus:ring-brand-orange outline-none transition-colors text-white placeholder-gray-400" placeholder="Tu nombre completo">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Email</label>
+                                    <input type="email" name="email" required class="w-full px-4 py-3 bg-brand-gray border border-gray-600 rounded-lg focus:border-brand-orange focus:ring-1 focus:ring-brand-orange outline-none transition-colors text-white placeholder-gray-400" placeholder="tu@email.com">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Asunto</label>
+                                    <select name="subject" class="w-full px-4 py-3 bg-brand-gray border border-gray-600 rounded-lg focus:border-brand-orange focus:ring-1 focus:ring-brand-orange outline-none transition-colors text-white">
+                                        <option>Consulta General</option>
+                                        <option>Disponibilidad de Producto</option>
+                                        <option>Devoluciones</option>
+                                        <option>Soporte Técnico</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Mensaje</label>
+                                    <textarea name="message" rows="4" required class="w-full px-4 py-3 bg-brand-gray border border-gray-600 rounded-lg focus:border-brand-orange focus:ring-1 focus:ring-brand-orange outline-none transition-colors text-white placeholder-gray-400 resize-none" placeholder="Escribe tu mensaje aquí..."></textarea>
+                                </div>
+                                <button type="submit" class="w-full bg-brand-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-orange-light transition-colors">
+                                    Enviar Mensaje
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Store Info -->
+                        <div>
+                            <h3 class="text-xl font-bold mb-6">Información de la Tienda</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-brand-orange p-3 rounded-lg">
+                                        <i class="fas fa-map-marker-alt text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold mb-1">Ubicación</h4>
+                                        <p class="text-gray-300">Av. Deportiva 123<br>Ciudad Deportiva, CD 12345</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-brand-orange p-3 rounded-lg">
+                                        <i class="fas fa-phone text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold mb-1">Teléfono</h4>
+                                        <p class="text-gray-300">+1 (555) 123-4567</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-brand-orange p-3 rounded-lg">
+                                        <i class="fas fa-clock text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold mb-1">Horarios</h4>
+                                        <p class="text-gray-300">Lunes - Viernes: 9:00 AM - 8:00 PM<br>Sábados: 9:00 AM - 6:00 PM<br>Domingos: 10:00 AM - 4:00 PM</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start space-x-4">
+                                    <div class="bg-brand-orange p-3 rounded-lg">
+                                        <i class="fas fa-envelope text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold mb-1">Email</h4>
+                                        <p class="text-gray-300">info@sportzone.com</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Social Links -->
+                            <div class="mt-8">
+                                <h4 class="font-semibold mb-4">Síguenos</h4>
+                                <div class="flex space-x-4">
+                                    <a href="#" class="bg-brand-gray p-3 rounded-lg hover:bg-brand-orange transition-colors">
+                                        <i class="fab fa-facebook-f text-white"></i>
+                                    </a>
+                                    <a href="#" class="bg-brand-gray p-3 rounded-lg hover:bg-brand-orange transition-colors">
+                                        <i class="fab fa-instagram text-white"></i>
+                                    </a>
+                                    <a href="#" class="bg-brand-gray p-3 rounded-lg hover:bg-brand-orange transition-colors">
+                                        <i class="fab fa-twitter text-white"></i>
+                                    </a>
+                                    <a href="#" class="bg-brand-gray p-3 rounded-lg hover:bg-brand-orange transition-colors">
+                                        <i class="fab fa-youtube text-white"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: ContactSection -->
+    </div>
+
+    <!-- @COMPONENT: Footer [copyright, links, social media] -->
+    <footer class="bg-brand-gray text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-running text-brand-orange text-2xl"></i>
+                        <span class="text-white font-bold text-xl">SportZone</span>
+                    </div>
+                    <p class="text-gray-300 mb-4">Tu tienda deportiva de confianza con los mejores productos para atletas de todos los niveles.</p>
+                    <div class="flex items-center text-sm text-gray-400">
+                        <i class="fas fa-eye mr-2"></i>
+                        <span data-bind="visitCounter">1,247</span> visitantes este mes
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Productos</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Tenis</a></li>
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Ropa Deportiva</a></li>
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Accesorios</a></li>
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Bolsas</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Soporte</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Ayuda</a></li>
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Devoluciones</a></li>
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Envíos</a></li>
+                        <li><a href="#" class="hover:text-brand-orange transition-colors">Garantías</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Newsletter</h4>
+                    <p class="text-gray-300 mb-4 text-sm">Recibe ofertas exclusivas y novedades</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Tu email" class="flex-1 px-3 py-2 bg-brand-black border border-gray-600 rounded-l-lg focus:border-brand-orange outline-none text-white text-sm">
+                        <button class="bg-brand-orange px-4 py-2 rounded-r-lg hover:bg-brand-orange-light transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-600 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-300 text-sm">&copy; 2024 SportZone. Todos los derechos reservados.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-300 hover:text-brand-orange transition-colors text-sm">Términos</a>
+                    <a href="#" class="text-gray-300 hover:text-brand-orange transition-colors text-sm">Privacidad</a>
+                    <a href="#" class="text-gray-300 hover:text-brand-orange transition-colors text-sm">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement business logic, API calls, or state management
+        (function() {
+            // Admin panel functionality
+            const adminToggle = document.getElementById('adminToggle');
+            const adminPanel = document.getElementById('adminPanel');
+            const closeAdmin = document.getElementById('closeAdmin');
+
+            adminToggle.addEventListener('click', () => {
+                adminPanel.classList.remove('hidden');
+            });
+
+            closeAdmin.addEventListener('click', () => {
+                adminPanel.classList.add('hidden');
+            });
+
+            // Admin tabs
+            const adminTabs = document.querySelectorAll('.admin-tab');
+            const adminContents = document.querySelectorAll('.admin-content');
+
+            adminTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const targetTab = tab.dataset.tab;
+                    
+                    // Remove active class from all tabs
+                    adminTabs.forEach(t => {
+                        t.classList.remove('border-brand-orange', 'text-brand-orange');
+                        t.classList.add('border-transparent', 'text-gray-500');
+                    });
+                    
+                    // Add active class to clicked tab
+                    tab.classList.remove('border-transparent', 'text-gray-500');
+                    tab.classList.add('border-brand-orange', 'text-brand-orange');
+                    
+                    // Hide all content
+                    adminContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    // Show target content
+                    document.getElementById(targetTab + 'Tab').classList.remove('hidden');
+                });
+            });
+
+            // Image upload simulation
+            const imageUpload = document.getElementById('imageUpload');
+            if (imageUpload) {
+                imageUpload.addEventListener('change', (e) => {
+                    // TODO: Implement actual image upload with progress tracking
+                    console.log('Files selected:', e.target.files.length);
+                });
+            }
+
+            // Smooth scrolling for navigation
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Visit counter simulation (would be server-side in real implementation)
+            // TODO: Replace with actual analytics API
+            let visitCount = localStorage.getItem('visitCount') || 1247;
+            visitCount++;
+            localStorage.setItem('visitCount', visitCount);
+            
+            document.querySelectorAll('[data-bind="visitCounter"]').forEach(el => {
+                el.textContent = visitCount.toLocaleString();
+            });
+
+            // Form submission handling
+            const contactForm = document.querySelector('form[data-event*="handleContactForm"]');
+            if (contactForm) {
+                contactForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    // TODO: Implement actual form submission
+                    alert('Mensaje enviado! Nos pondremos en contacto contigo pronto.');
+                    contactForm.reset();
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

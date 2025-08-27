@@ -28,7 +28,7 @@ export default function Navbar() {
           {/* Logo */}
           <div className="flex items-center space-x-2">
             <i className="fas fa-running text-brand-orange text-2xl"></i>
-            <span className="text-white font-bold text-xl">SportZone</span>
+            <span className="text-white font-bold text-xl">VAGO SPORTS</span>
           </div>
 
           {/* Desktop Navigation */}
