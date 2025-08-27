@@ -117,7 +117,7 @@ export default function Footer() {
 
         <div className="border-t border-gray-600 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-300 text-sm">
-            &copy; 2024 SportZone. Todos los derechos reservados.
+            &copy; 2024 VAGO SPORT. Todos los derechos reservados.
           </p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <a
